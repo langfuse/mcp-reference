@@ -3,9 +3,9 @@ export type AuthConfig =
       type: "none";
     }
   | {
-      type: "basic";
-      publicKeyEnv: string;
-      secretKeyEnv: string;
+      type: "bearer";
+      tokenEnv: string;
+      note?: string;
     };
 
 export interface ConnectionVariant {

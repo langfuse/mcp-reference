@@ -1,16 +1,16 @@
 {
   "title": "Langfuse MCP Servers",
-  "description": "Connect MCP clients to the Langfuse MCP server for evals, prompts, traces and metrics in a Langfuse project, and to the Langfuse docs MCP server for public documentation search and retrieval.",
+  "description": "Connect MCP clients to the Langfuse MCP server for evals, prompts, traces and metrics in your Langfuse projects, and to the Langfuse docs MCP server for public documentation search and retrieval.",
   "servers": [
     {
       "id": "langfuse-cloud",
       "name": "Langfuse MCP server",
-      "description": "Authenticated MCP server for a Langfuse project: evaluators, scores, datasets, experiments, annotation queues, prompts, observations and metrics.",
+      "description": "Authenticated MCP server for Langfuse projects: evaluators, scores, datasets, experiments, annotation queues, prompts, observations and metrics.",
       "url": "https://cloud.langfuse.com/api/public/mcp",
       "auth": {
-        "type": "basic",
-        "publicKeyEnv": "LANGFUSE_PUBLIC_KEY",
-        "secretKeyEnv": "LANGFUSE_SECRET_KEY"
+        "type": "bearer",
+        "tokenEnv": "LANGFUSE_SECRET_KEY",
+        "note": "Use the secret key of a Langfuse API key as the bearer token. A project key works in its project. An organization key works in every project of its organization: project tools then take a required projectId argument, which the listProjects tool returns."
       },
       "variants": [
         {
