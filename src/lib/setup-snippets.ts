@@ -1,7 +1,7 @@
 import type { ServerConfig, SetupSnippet } from "./types";
 
 export function buildSetupSnippets(server: ServerConfig): SetupSnippet[] {
-  if (server.auth.type === "basic") {
+  if (server.auth.type === "bearer") {
     return authenticatedSnippets(server);
   }
   return unauthenticatedSnippets(server);
@@ -9,11 +9,11 @@ export function buildSetupSnippets(server: ServerConfig): SetupSnippet[] {
 
 function authenticatedSnippets(server: ServerConfig): SetupSnippet[] {
   const auth = server.auth;
-  if (auth.type !== "basic") {
+  if (auth.type !== "bearer") {
     return [];
   }
 
-  const authPlaceholder = `Basic <base64(${auth.publicKeyEnv}:${auth.secretKeyEnv})>`;
+  const authPlaceholder = `Bearer <${auth.tokenEnv}>`;
   return [
     {
       id: `${server.id}-cursor`,
@@ -37,10 +37,9 @@ function authenticatedSnippets(server: ServerConfig): SetupSnippet[] {
       title: "Claude Code CLI",
       language: "bash",
       code: [
-        `export ${auth.publicKeyEnv}=pk-lf-your-public-key`,
-        `export ${auth.secretKeyEnv}=sk-lf-your-secret-key`,
+        `export ${auth.tokenEnv}=sk-lf-your-secret-key`,
         `claude mcp add --transport http ${server.id} ${server.url} \\`,
-        `  --header "Authorization: Basic $(printf '%s:%s' "$${auth.publicKeyEnv}" "$${auth.secretKeyEnv}" | base64)"`,
+        `  --header "Authorization: Bearer $${auth.tokenEnv}"`,
       ].join("\n"),
     },
     {

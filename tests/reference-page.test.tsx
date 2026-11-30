@@ -18,6 +18,7 @@ describe("ReferencePage", () => {
     expect(screen.getByText("API stability")).toBeTruthy();
     expect(screen.getByText(/Clients should dynamically inspect available tools and schemas/)).toBeTruthy();
     expect(screen.getByText("Cursor mcp.json")).toBeTruthy();
+    expect(screen.getByText("Organization keys take a projectId argument.")).toBeTruthy();
     expect(screen.getAllByText("search").length).toBeGreaterThan(0);
     expect(screen.getByRole("link", { name: "Requires v4" }).getAttribute("href")).toBe(
       "https://langfuse.com/docs/v4",
@@ -51,9 +52,9 @@ const reference: GeneratedReference = {
       description: "Cloud server",
       canonicalUrl: "https://cloud.langfuse.com/api/public/mcp",
       auth: {
-        type: "basic",
-        publicKeyEnv: "LANGFUSE_PUBLIC_KEY",
-        secretKeyEnv: "LANGFUSE_SECRET_KEY",
+        type: "bearer",
+        tokenEnv: "LANGFUSE_SECRET_KEY",
+        note: "Organization keys take a projectId argument.",
       },
       variants: [],
       discovery: { discoveredAt: "2026-05-15T12:00:00.000Z" },

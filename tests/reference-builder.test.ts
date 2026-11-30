@@ -15,9 +15,8 @@ const config = {
       name: "Langfuse Cloud MCP",
       url: "https://cloud.langfuse.com/api/public/mcp",
       auth: {
-        type: "basic",
-        publicKeyEnv: "LANGFUSE_PUBLIC_KEY",
-        secretKeyEnv: "LANGFUSE_SECRET_KEY",
+        type: "bearer",
+        tokenEnv: "LANGFUSE_SECRET_KEY",
       },
     },
     {
@@ -53,14 +52,12 @@ describe("buildReferenceArtifacts", () => {
       ],
       resources: [],
       prompts: [],
-      headers: options?.headers,
     }));
 
     const { snapshot, markdown } = await buildReferenceArtifacts({
       config,
       discover,
       env: {
-        LANGFUSE_PUBLIC_KEY: "public-key",
         LANGFUSE_SECRET_KEY: "supersecret",
       },
       now: () => new Date("2026-05-18T12:00:00.000Z"),
@@ -81,10 +78,13 @@ describe("buildReferenceArtifacts", () => {
     expect(markdown).toContain("[Requires v4](https://langfuse.com/docs/v4)");
     expect(markdown).toContain("This is an hourly regenerated snapshot.");
     expect(JSON.stringify(snapshot)).not.toContain("supersecret");
+    expect(snapshot.servers[0].setupSnippets.map((snippet) => snippet.code).join("\n")).toContain(
+      'Authorization: Bearer $LANGFUSE_SECRET_KEY',
+    );
 
     expect(discover).toHaveBeenCalledTimes(2);
     expect(discover.mock.calls[0][1]?.headers).toEqual({
-      Authorization: `Basic ${Buffer.from("public-key:supersecret").toString("base64")}`,
+      Authorization: "Bearer supersecret",
     });
     expect(discover.mock.calls[1][1]?.headers).toEqual({});
   });

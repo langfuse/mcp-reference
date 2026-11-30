@@ -19,14 +19,13 @@ MCP_REFERENCE_SERVER_IDS=langfuse-docs pnpm dev
 
 ## Runtime Credentials
 
-The authenticated Langfuse MCP server uses project-scoped Basic Auth during server-side discovery:
+The authenticated Langfuse MCP server uses a Bearer token during server-side discovery: the secret key of a Langfuse API key.
 
 ```bash
-LANGFUSE_PUBLIC_KEY=pk-lf-your-public-key
 LANGFUSE_SECRET_KEY=sk-lf-your-secret-key
 ```
 
-The runtime generator constructs `Authorization: Basic base64(LANGFUSE_PUBLIC_KEY:LANGFUSE_SECRET_KEY)` in memory. Credential values are never written into generated artifacts, snippets, browser code, or logs.
+The runtime generator sends `Authorization: Bearer $LANGFUSE_SECRET_KEY`. Credential values are never written into generated artifacts, snippets, browser code, or logs.
 
 ## Configuration
 
