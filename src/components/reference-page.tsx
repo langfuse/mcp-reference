@@ -183,6 +183,7 @@ function ServerSection({
   server: GeneratedServer;
   showSetupAnchor: boolean;
 }) {
+  const note = authNote(server);
   return (
     <section className="scroll-mt-28" id={server.id}>
       <div className="mb-4">
@@ -221,6 +222,11 @@ function ServerSection({
           <TerminalSquare className="size-4" />
           Client setup
         </h3>
+        {note && (
+          <p className="mb-3 max-w-3xl text-sm leading-6 text-zinc-700 dark:text-zinc-300">
+            {note}
+          </p>
+        )}
         <SetupTabs snippets={server.setupSnippets} />
       </div>
 
@@ -306,4 +312,12 @@ function CodePanel({ label, value }: { label: string; value: string }) {
       </pre>
     </div>
   );
+}
+
+/** authNote returns the server's authentication guidance, if any */
+function authNote(server: GeneratedServer): string | undefined {
+  if (server.auth.type === "none") {
+    return undefined;
+  }
+  return server.auth.note;
 }

@@ -11,9 +11,8 @@ const validConfig = {
       name: "Langfuse Cloud MCP",
       url: "https://cloud.langfuse.com/api/public/mcp",
       auth: {
-        type: "basic",
-        publicKeyEnv: "LANGFUSE_PUBLIC_KEY",
-        secretKeyEnv: "LANGFUSE_SECRET_KEY",
+        type: "bearer",
+        tokenEnv: "LANGFUSE_SECRET_KEY",
       },
     },
     {
@@ -28,7 +27,6 @@ const validConfig = {
 describe("validateReferenceConfig", () => {
   it("loads a valid config and normalizes missing variants", () => {
     const config = validateReferenceConfig(validConfig, {
-      LANGFUSE_PUBLIC_KEY: "pk",
       LANGFUSE_SECRET_KEY: "sk",
     });
 
@@ -60,18 +58,18 @@ describe("validateReferenceConfig", () => {
           servers: [
             {
               ...validConfig.servers[1],
-              auth: { type: "bearer" },
+              auth: { type: "basic" },
             },
           ],
         },
         {},
       ),
-    ).toThrow('config.servers[0].auth.type must be "none" or "basic"');
+    ).toThrow('config.servers[0].auth.type must be "none" or "bearer"');
   });
 
-  it("fails when basic auth env vars are missing", () => {
+  it("fails when the bearer token env var is missing", () => {
     expect(() => validateReferenceConfig(validConfig, {})).toThrow(
-      "langfuse-cloud requires missing build environment variable(s)",
+      "langfuse-cloud requires missing build environment variable(s): LANGFUSE_SECRET_KEY",
     );
   });
 

@@ -98,15 +98,15 @@ function readAuth(raw: unknown, path: string): AuthConfig {
     return { type };
   }
 
-  if (type === "basic") {
+  if (type === "bearer") {
     return {
       type,
-      publicKeyEnv: readEnvName(auth.publicKeyEnv, `${path}.publicKeyEnv`),
-      secretKeyEnv: readEnvName(auth.secretKeyEnv, `${path}.secretKeyEnv`),
+      tokenEnv: readEnvName(auth.tokenEnv, `${path}.tokenEnv`),
+      note: readOptionalString(auth.note, `${path}.note`),
     };
   }
 
-  throw new ConfigError(`${path}.type must be "none" or "basic"`);
+  throw new ConfigError(`${path}.type must be "none" or "bearer"`);
 }
 
 function readVariants(raw: unknown, path: string): ConnectionVariant[] {
@@ -130,7 +130,7 @@ function validateAuthEnvironment(server: ServerConfig, env: Env): void {
     return;
   }
 
-  const missing = [server.auth.publicKeyEnv, server.auth.secretKeyEnv].filter((name) => !env[name]);
+  const missing = [server.auth.tokenEnv].filter((name) => !env[name]);
   if (missing.length > 0) {
     throw new ConfigError(
       `${server.id} requires missing build environment variable(s): ${missing.join(", ")}`,
@@ -150,6 +150,14 @@ function readString(raw: unknown, path: string): string {
     throw new ConfigError(`${path} must be a non-empty string`);
   }
   return raw;
+}
+
+/** readOptionalString reads a non-empty string that may be omitted */
+function readOptionalString(raw: unknown, path: string): string | undefined {
+  if (raw === undefined) {
+    return undefined;
+  }
+  return readString(raw, path);
 }
 
 function readUrl(raw: unknown, path: string): string {

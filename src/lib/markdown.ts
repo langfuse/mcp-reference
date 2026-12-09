@@ -1,4 +1,4 @@
-import type { GeneratedReference, GeneratedServer, SetupSnippet, ToolReference } from "./types";
+import type { AuthConfig, GeneratedReference, GeneratedServer, SetupSnippet, ToolReference } from "./types";
 
 const API_STABILITY_CALLOUT_SERVER_ID = "langfuse-cloud";
 const API_STABILITY_CALLOUT = [
@@ -29,10 +29,6 @@ export function generateMarkdown(reference: GeneratedReference): string {
 }
 
 function serverSection(server: GeneratedServer): string[] {
-  const auth =
-    server.auth.type === "none"
-      ? "None"
-      : `Basic Auth using ${server.auth.publicKeyEnv} and ${server.auth.secretKeyEnv}`;
   const lines = [
     `### ${server.name}`,
     "",
@@ -47,10 +43,14 @@ function serverSection(server: GeneratedServer): string[] {
     "",
     `- Server ID: \`${server.id}\``,
     `- Canonical endpoint: \`${server.canonicalUrl}\``,
-    `- Authentication: ${auth}`,
+    `- Authentication: ${authSummary(server.auth)}`,
     `- Discovered tools: ${server.tools.length}`,
     "",
   );
+
+  if (server.auth.type === "bearer" && server.auth.note) {
+    lines.push(server.auth.note, "");
+  }
 
   if (server.variants.length > 0) {
     lines.push("#### Connection Variants", "", "| Variant | URL |", "| --- | --- |");
@@ -91,6 +91,14 @@ function serverSection(server: GeneratedServer): string[] {
   }
 
   return lines;
+}
+
+/** authSummary describes how a server authenticates */
+function authSummary(auth: AuthConfig): string {
+  if (auth.type === "none") {
+    return "None";
+  }
+  return `Bearer token from ${auth.tokenEnv} (\`Authorization: Bearer <${auth.tokenEnv}>\`)`;
 }
 
 function snippetSection(snippet: SetupSnippet): string[] {

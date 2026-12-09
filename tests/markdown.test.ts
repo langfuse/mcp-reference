@@ -18,6 +18,8 @@ describe("generateMarkdown", () => {
     expect(markdown).toContain("##### `search`");
     expect(markdown).toContain("[Requires v4](https://langfuse.com/docs/v4)");
     expect(markdown).toContain('"method": "tools/call"');
+    expect(markdown).toContain("Authorization: Bearer <LANGFUSE_SECRET_KEY>");
+    expect(markdown).toContain("Organization keys take a projectId argument.");
   });
 });
 
@@ -39,9 +41,9 @@ const reference: GeneratedReference = {
       description: "Cloud server",
       canonicalUrl: "https://cloud.langfuse.com/api/public/mcp",
       auth: {
-        type: "basic",
-        publicKeyEnv: "LANGFUSE_PUBLIC_KEY",
-        secretKeyEnv: "LANGFUSE_SECRET_KEY",
+        type: "bearer",
+        tokenEnv: "LANGFUSE_SECRET_KEY",
+        note: "Organization keys take a projectId argument.",
       },
       variants: [],
       discovery: { discoveredAt: "2026-05-15T12:00:00.000Z" },

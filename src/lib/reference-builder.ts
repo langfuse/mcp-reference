@@ -105,15 +105,12 @@ export function authHeaders(server: ServerConfig, env: Env = process.env): Recor
     return {};
   }
 
-  const publicKey = env[server.auth.publicKeyEnv];
-  const secretKey = env[server.auth.secretKeyEnv];
-  if (!publicKey || !secretKey) {
+  const token = env[server.auth.tokenEnv];
+  if (!token) {
     throw new Error(`Missing credentials for ${server.id}`);
   }
 
-  return {
-    Authorization: `Basic ${Buffer.from(`${publicKey}:${secretKey}`).toString("base64")}`,
-  };
+  return { Authorization: `Bearer ${token}` };
 }
 
 function serverIdsFromEnv(env: Env): string[] | undefined {
