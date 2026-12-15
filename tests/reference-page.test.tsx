@@ -1,11 +1,14 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { ReferencePage } from "@/components/reference-page";
+import { MCP_TOOLSETS, PROJECT_API_KEY_PERMISSIONS_URL } from "@/lib/toolsets";
 import type { GeneratedReference } from "@/lib/types";
 
+afterEach(cleanup);
+
 describe("ReferencePage", () => {
-  it("renders server navigation, setup snippets, tool schemas, and header artifact buttons", () => {
+  it("renders server navigation, setup snippets, toolsets guidance, tool schemas, and header artifact buttons", () => {
     render(<ReferencePage markdown="# Ref" snapshot={reference} />);
 
     expect(
@@ -19,6 +22,26 @@ describe("ReferencePage", () => {
     expect(screen.getByText(/Clients should dynamically inspect available tools and schemas/)).toBeTruthy();
     expect(screen.getByText("Cursor mcp.json")).toBeTruthy();
     expect(screen.getByText("Organization keys take a projectId argument.")).toBeTruthy();
+    expect(
+      screen.getByRole("heading", {
+        level: 3,
+        name: "Limit listed tools by toolset",
+      }),
+    ).toBeTruthy();
+    expect(screen.getByText(/is for context management, not security/)).toBeTruthy();
+    expect(
+      screen.getByText("Toolset names have no stability guarantees and may change."),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "project API key permissions" }).getAttribute("href"),
+    ).toBe(PROJECT_API_KEY_PERMISSIONS_URL);
+    const availableToolsetsDetails = screen.getByText("Available toolsets").closest("details");
+    expect(availableToolsetsDetails?.hasAttribute("open")).toBe(false);
+    expect(availableToolsetsDetails).toBeTruthy();
+    const toolsetsTable = within(availableToolsetsDetails!).getByRole("table", { hidden: true });
+    for (const toolset of MCP_TOOLSETS) {
+      expect(within(toolsetsTable).getByText(toolset.name)).toBeTruthy();
+    }
     expect(screen.getAllByText("search").length).toBeGreaterThan(0);
     expect(screen.getByRole("link", { name: "Requires v4" }).getAttribute("href")).toBe(
       "https://langfuse.com/docs/v4",
@@ -31,6 +54,29 @@ describe("ReferencePage", () => {
             link.getAttribute("href") === "/generated/mcp-reference.json",
         ),
     ).toBe(true);
+  });
+
+  it("omits toolsets guidance for servers other than langfuse-cloud", () => {
+    const docsOnlyReference: GeneratedReference = {
+      ...reference,
+      servers: [
+        {
+          ...reference.servers[0],
+          id: "langfuse-docs",
+          name: "Langfuse Docs MCP",
+          auth: { type: "none" },
+        },
+      ],
+    };
+
+    render(<ReferencePage markdown="# Ref" snapshot={docsOnlyReference} />);
+
+    expect(
+      screen.queryByRole("heading", {
+        level: 3,
+        name: "Limit listed tools by toolset",
+      }),
+    ).toBeNull();
   });
 });
 

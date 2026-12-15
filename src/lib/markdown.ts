@@ -1,3 +1,8 @@
+import {
+  MCP_TOOLSETS,
+  PROJECT_API_KEY_PERMISSIONS_URL,
+  TOOLSETS_SERVER_ID,
+} from "./toolsets";
 import type { AuthConfig, GeneratedReference, GeneratedServer, SetupSnippet, ToolReference } from "./types";
 
 const API_STABILITY_CALLOUT_SERVER_ID = "langfuse-cloud";
@@ -63,6 +68,10 @@ function serverSection(server: GeneratedServer): string[] {
   lines.push("#### Client Setup", "");
   for (const snippet of server.setupSnippets) {
     lines.push(...snippetSection(snippet));
+  }
+
+  if (server.id === TOOLSETS_SERVER_ID) {
+    lines.push(...toolsetsSection());
   }
 
   lines.push("#### Tools", "");
@@ -136,4 +145,25 @@ function toolSection(tool: ToolReference): string[] {
 
 function escapeTable(value: string): string {
   return value.replaceAll("|", "\\|");
+}
+
+function toolsetsSection(): string[] {
+  return [
+    "#### Limit listed tools by toolset",
+    "",
+    "Append `?toolsets=` with a comma-separated list of toolsets to your MCP endpoint URL (for example, `/api/public/mcp?toolsets=prompts,datasets`) so clients that load all tool definitions up front only receive the tools they need.",
+    "",
+    `> **Warning**: \`?toolsets=\` is for context management, not security. It only filters \`tools/list\`; unlisted tools remain callable if the API key allows them. To restrict what a client can access or modify, scope the key with [project API key permissions](${PROJECT_API_KEY_PERMISSIONS_URL}).`,
+    ">",
+    "> Toolset names have no stability guarantees and may change.",
+    "",
+    "Omitting `toolsets` lists all tools. Unknown names are ignored, and a `toolsets` parameter with no matching names (including `?toolsets=`) lists no tools. Include `projects` when using an organization API key that needs `listProjects`.",
+    "",
+    "| Toolset | Covers |",
+    "| --- | --- |",
+    ...MCP_TOOLSETS.map(
+      (toolset) => `| \`${toolset.name}\` | ${escapeTable(toolset.covers)} |`,
+    ),
+    "",
+  ];
 }

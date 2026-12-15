@@ -3,6 +3,7 @@ import {
   ChevronRight,
   Code2,
   FileJson,
+  SlidersHorizontal,
   TerminalSquare,
   BookAlert,
 } from "lucide-react";
@@ -13,6 +14,11 @@ import { SetupTabs } from "@/components/setup-tabs";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  MCP_TOOLSETS,
+  PROJECT_API_KEY_PERMISSIONS_URL,
+  TOOLSETS_SERVER_ID,
+} from "@/lib/toolsets";
 import type { GeneratedReference, GeneratedServer, ToolReference } from "@/lib/types";
 
 const API_STABILITY_CALLOUT_SERVER_ID = "langfuse-cloud";
@@ -230,6 +236,8 @@ function ServerSection({
         <SetupTabs snippets={server.setupSnippets} />
       </div>
 
+      {server.id === TOOLSETS_SERVER_ID ? <ToolsetsSection serverId={server.id} /> : null}
+
       <div>
         <h3 className="mb-3 flex items-center gap-2 text-lg font-semibold">
           <Code2 className="size-4" />
@@ -262,6 +270,100 @@ function ApiStabilityCallout() {
         capabilities dynamically.
       </p>
     </div>
+  );
+}
+
+const INLINE_CODE_CLASS =
+  "rounded-sm bg-zinc-200/70 px-1 py-0.5 font-mono text-xs dark:bg-zinc-800/80";
+const WARNING_CODE_CLASS =
+  "rounded-sm bg-yellow-200/60 px-1 py-0.5 font-mono text-xs dark:bg-yellow-900/70";
+
+function ToolsetsSection({ serverId }: { serverId: string }) {
+  return (
+    <div className="mb-8 scroll-mt-28" id={`${serverId}-toolsets`}>
+      <h3 className="mb-3 flex items-center gap-2 text-lg font-semibold">
+        <SlidersHorizontal className="size-4" />
+        Limit listed tools by toolset
+      </h3>
+      <p className="max-w-3xl text-sm leading-6 text-zinc-700 dark:text-zinc-300">
+        Append <code className={INLINE_CODE_CLASS}>?toolsets=</code> with a comma-separated list of
+        toolsets to your MCP endpoint URL (for example,{" "}
+        <code className={INLINE_CODE_CLASS}>/api/public/mcp?toolsets=prompts,datasets</code>) so
+        clients that load all tool definitions up front only receive the tools they need.
+      </p>
+
+      <div className="my-4 w-full border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm leading-6 text-yellow-950 dark:border-yellow-700 dark:bg-yellow-950 dark:text-yellow-50">
+        <p>
+          <code className={WARNING_CODE_CLASS}>?toolsets=</code> is for context management, not
+          security. It only filters <code className={WARNING_CODE_CLASS}>tools/list</code>;
+          unlisted tools remain callable if the API key allows them. To restrict what a client can
+          access or modify, scope the key with{" "}
+          <a
+            className="underline underline-offset-2 hover:opacity-80"
+            href={PROJECT_API_KEY_PERMISSIONS_URL}
+          >
+            project API key permissions
+          </a>
+          .
+        </p>
+        <p className="mt-2">Toolset names have no stability guarantees and may change.</p>
+      </div>
+
+      <p className="mb-4 max-w-3xl text-sm leading-6 text-zinc-700 dark:text-zinc-300">
+        Omitting <code className={INLINE_CODE_CLASS}>toolsets</code> lists all tools. Unknown names
+        are ignored, and a <code className={INLINE_CODE_CLASS}>toolsets</code> parameter with no
+        matching names (including <code className={INLINE_CODE_CLASS}>?toolsets=</code>) lists no
+        tools. Include <code className={INLINE_CODE_CLASS}>projects</code> when using an
+        organization API key that needs <code className={INLINE_CODE_CLASS}>listProjects</code>.
+      </p>
+
+      <Card className="overflow-hidden">
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-zinc-700 hover:bg-zinc-100/70 dark:text-zinc-300 dark:hover:bg-zinc-900/70 sm:px-5 [&::-webkit-details-marker]:hidden">
+            <span className="flex min-w-0 items-center gap-2">
+              <ChevronRight className="size-4 shrink-0 transition-transform group-open:rotate-90" />
+              <span>Available toolsets</span>
+            </span>
+            <span className="shrink-0 text-xs text-zinc-500 group-open:hidden">Expand</span>
+            <span className="hidden shrink-0 text-xs text-zinc-500 group-open:inline">Collapse</span>
+          </summary>
+          <div className="overflow-x-auto border-t border-zinc-200 dark:border-zinc-800">
+            <table className="w-full border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-zinc-200 bg-[#f7f7f4] text-xs font-semibold text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400">
+                  <th className="px-4 py-2.5 sm:px-5">Toolset</th>
+                  <th className="px-4 py-2.5 sm:px-5">Covers</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+                {MCP_TOOLSETS.map((toolset) => (
+                  <tr key={toolset.name}>
+                    <td className="whitespace-nowrap px-4 py-2.5 font-mono text-xs font-medium text-zinc-900 dark:text-zinc-100 sm:px-5">
+                      <code>{toolset.name}</code>
+                    </td>
+                    <td className="px-4 py-2.5 text-sm leading-6 text-zinc-700 dark:text-zinc-300 sm:px-5">
+                      {renderInlineCode(toolset.covers)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </Card>
+    </div>
+  );
+}
+
+function renderInlineCode(text: string) {
+  return text.split(/(`[^`]+`)/g).map((part, index) =>
+    part.startsWith("`") && part.endsWith("`") ? (
+      <code className={INLINE_CODE_CLASS} key={index}>
+        {part.slice(1, -1)}
+      </code>
+    ) : (
+      part
+    ),
   );
 }
 
