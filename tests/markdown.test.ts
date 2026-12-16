@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { generateMarkdown } from "@/lib/markdown";
+import { MCP_TOOLSETS, PROJECT_API_KEY_PERMISSIONS_URL } from "@/lib/toolsets";
 import type { GeneratedReference } from "@/lib/types";
 
 describe("generateMarkdown", () => {
-  it("includes server metadata, variants, snippets, tools, schemas, and examples", () => {
+  it("includes server metadata, variants, snippets, toolsets, tools, schemas, and examples", () => {
     const markdown = generateMarkdown(reference);
 
     expect(markdown).toContain("# Langfuse MCP Servers");
@@ -15,6 +16,16 @@ describe("generateMarkdown", () => {
     expect(markdown).toContain("https://langfuse.com/api/mcp");
     expect(markdown).toContain("| Cloud EU |");
     expect(markdown).toContain("##### Cursor: Cursor mcp.json");
+    expect(markdown).toContain("#### Limit listed tools by toolset");
+    expect(markdown).toContain(
+      `[project API key permissions](${PROJECT_API_KEY_PERMISSIONS_URL})`,
+    );
+    expect(markdown).toContain("Toolset names have no stability guarantees and may change.");
+    for (const toolset of MCP_TOOLSETS) {
+      expect(markdown).toContain(`| \`${toolset.name}\` | ${toolset.covers} |`);
+    }
+    const docsSection = markdown.split("### Langfuse Docs MCP")[1];
+    expect(docsSection).not.toContain("#### Limit listed tools by toolset");
     expect(markdown).toContain("##### `search`");
     expect(markdown).toContain("[Requires v4](https://langfuse.com/docs/v4)");
     expect(markdown).toContain('"method": "tools/call"');
